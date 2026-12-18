@@ -60,3 +60,7 @@ Exe için de aynı: `UYAN.exe --sure 5 --yuz-yok 15`
 - Ses seviyesini sistemde de açık tut; program sistem sesini aşamaz.
 
 > ⚠️ Bu program sadece bir yardımcıdır; araç kullanırken ya da güvenliğin uyanık kalmana bağlıyken buna güvenme.
+
+## Yapay zeka ajan ekibi
+
+Bu depoda Claude Code ile çalışan üç ajanlık bir ekip de var (araştırmacı, yazar, denetçi). Kullanımı ve kendi ajanını yapma rehberi: [AJANLAR.md](AJANLAR.md)
