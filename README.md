@@ -39,7 +39,13 @@ python uyan.py --ses-seviyesi 0.6  # en yüksek ses seviyesi (0-1)
 python uyan.py --uyanik-sure 3     # alarmın susması için 3 sn gözler açık
 python uyan.py --kamera 1          # ikinci kamerayı kullan
 python uyan.py --haar              # MediaPipe çalışmazsa basit yedek yöntem
+python uyan.py --esik 0.22         # göz kapalı eşiğini elle ver (verilmezse kalibrasyondan hesaplanır)
+python uyan.py --pencere-yok       # kamera penceresini gösterme (çıkmak için Ctrl+C)
 ```
+> `--esik` yalnızca göz açıklığı (EAR) ölçümünü etkiler. Normal modda alarm kararını büyük ölçüde modelin göz kırpma skoru verdiği için etkisi sınırlıdır; en çok `--haar` modunda işe yarar.
+>
+> `--pencere-yok` ile düğmeler ve tuşlar çalışmaz; alarmı yalnızca gözlerini açık tutarak susturabilirsin.
+
 Exe için de aynı: `UYAN.exe --sure 5 --yuz-yok 15`
 
 | Tuş | İşlev |
@@ -59,4 +65,43 @@ Exe için de aynı: `UYAN.exe --sure 5 --yuz-yok 15`
 - Program internete bağlanmaz ve Claude kullanmaz (sadece ilk açılışta, exe paketinde değilse, yüz modelini bir kez indirir).
 - Ses seviyesini sistemde de açık tut; program sistem sesini aşamaz.
 
+## Sık Sorulan Sorular
+
+### Kamera açılmıyor, ne yapmalıyım?
+Program `HATA: Kamera acilamadi` yazıp kapanıyorsa kamerayı başka bir uygulama kullanıyor olabilir ya da kamera izni verilmemiş olabilir. O uygulamayı kapat, kamera iznini aç ve tekrar dene. Birden fazla kameran varsa `--kamera 1` (sonra `2`...) dene. Pencere açılıp görüntü hiç gelmiyorsa program hata vermeden bekler ve donmuş görünür; bu durumda `q` / `ESC` / **KAPAT** çalışmaz. Programı terminalde `Ctrl+C` ile ya da terminal penceresini kapatarak durdur, sonra başka bir kamera numarasıyla yeniden başlat.
+
+### Gözlükle çalışır mı?
+Evet. Neden yanlış alarm vermediğini yukarıdaki **Nasıl çalışır?** bölümünün 2. maddesinde, gözlükle kalibrasyonu da **İpuçları** bölümündeki **Gözlük** maddesinde bulabilirsin.
+
+### Çok fazla yanlış alarm veriyor, ne yapayım?
+Önce sebebine bak: alarm çalınca terminale `GOZLER KAPALI`, `YUZ GORUNMUYOR` ya da `BAS DUSTU` yazar. Gözler yüzünden çalıyorsa `--sure` değerini artır. Yüz kaybolunca çalıyorsa `--yuz-yok` değerini artır ya da `0` yapıp kapat. Başını eğerek çalışıyorsan `--bas-acisi` değerini artır ya da `0` yap. Oturuşunu ya da ışığı değiştirdiysen `c` ile yeniden kalibre et.
+
+### Alarmı duymuyorum.
+Ses, Windows/Mac'te sistemin varsayılan ses çıkışından gelir; sistem sesinin açık olduğundan ve doğru çıkışın seçili olduğundan emin ol. `--ses-seviyesi` ile düşük bir değer verdiysen yükselt (en fazla `1`). Terminalde `pygame ile ses acilamadi` uyarısı görüyorsan program yedek bip sesine geçmiştir; `--ses` ile verdiğin dosya açılamazsa da aynısı olur. Bu durumda Mac/Linux'ta kalibrasyon sesleri çalmaz, alarm da yalnızca terminal zili olarak çıkar.
+
+### Görüntüm kaydediliyor ya da bir yere gönderiliyor mu?
+Hayır. Görüntü yalnızca bilgisayarında işlenir, hiçbir yere kaydedilmez ve gönderilmez. Programın internete tek çıkışı, ilk açılışta yüz modelini (`face_landmarker.task`, ~4 MB) bir kez indirip program klasörüne kaydetmektir. Hazır exe paketinde bu dosya zaten `UYAN.exe`'nin yanında gelir.
+
+### İnternet yoksa ya da MediaPipe hata verirse ne olur?
+Program kapanmaz: terminale `MediaPipe kullanilamadi` yazar ve kendiliğinden basit yedek yönteme geçer. Bu yöntem daha az hassastır; kalibrasyon ve baş düşme kontrolü yoktur, sabit bir eşik kullanır. İnternet yüzünden olduysa, internete bağlıyken programı bir kez aç; model iner ve sonraki açılışlarda internet gerekmez. Yedek yöntemi elle seçmek için `--haar` kullan.
+
+### İlk kurulum yarıda kaldı, şimdi program açılmıyor.
+`baslat.bat` / `baslat.sh`, program klasöründe `.venv` klasörü varsa kurulumu atlar. Kurulum yarıda kalsa bile bu klasör oluşmuş olabilir, bu yüzden eksik paketler bir daha kurulmaz. Program klasöründeki `.venv` klasörünü sil (Mac/Linux'ta gizli klasördür) ve `baslat`'ı yeniden çalıştır; kurulum baştan yapılır.
+
+### Kalibrasyon sürekli BAŞARISIZ oluyor.
+Ekranda sebebi yazar; ona göre düzelt:
+- **Yüz yeterince görünmedi:** yüzüne daha çok ışık ver, kameraya önden bak.
+- **Gözler kapalı göründü:** geri sayım boyunca gözlerini iyice açık tut.
+- **Çok hareket ettin:** geri sayım bitene kadar başını sabit tut.
+
+### Karanlık odada kullanabilir miyim?
+Pek değil. Program ışığa göre kendini ayarlamaz; karanlıkta kamera yüzünü bulamaz. Kalibrasyon **Yüz yeterince görünmedi** diye başarısız olur, izleme sırasında da yüzün görünmediği için `--yuz-yok` süresi (varsayılan 10 sn) dolunca alarm çalar.
+
+### Gözlerimi açtım ama alarm susmuyor.
+Alarmın kendiliğinden susması için yüzün görünmeli, başın kalibrasyondaki duruşuna yakın olmalı ve gözlerin `--uyanik-sure` (varsayılan 2) saniye açık kalmalı. Başın hâlâ öne/arkaya düşük sayılıyorsa alarm susmaz. Hemen susturmak için **SUSTUR** düğmesine tıkla ya da **BOŞLUK** tuşuna bas (alarm 5 sn susar; sebep sürerse yeniden çalar); duruşunu değiştirdiysen `c` ile yeniden kalibre et.
+
 > ⚠️ Bu program sadece bir yardımcıdır; araç kullanırken ya da güvenliğin uyanık kalmana bağlıyken buna güvenme.
+
+## Yapay zeka ajan ekibi
+
+Bu depoda Claude Code ile çalışan üç ajanlık bir ekip de var (araştırmacı, yazar, denetçi). Kullanımı ve kendi ajanını yapma rehberi: [AJANLAR.md](AJANLAR.md)
