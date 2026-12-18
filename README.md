@@ -39,7 +39,13 @@ python uyan.py --ses-seviyesi 0.6  # en yüksek ses seviyesi (0-1)
 python uyan.py --uyanik-sure 3     # alarmın susması için 3 sn gözler açık
 python uyan.py --kamera 1          # ikinci kamerayı kullan
 python uyan.py --haar              # MediaPipe çalışmazsa basit yedek yöntem
+python uyan.py --esik 0.22         # göz kapalı eşiğini elle ver (verilmezse kalibrasyondan hesaplanır)
+python uyan.py --pencere-yok       # kamera penceresini gösterme (çıkmak için Ctrl+C)
 ```
+> `--esik` yalnızca göz açıklığı (EAR) ölçümünü etkiler. Normal modda alarm kararını büyük ölçüde modelin göz kırpma skoru verdiği için etkisi sınırlıdır; en çok `--haar` modunda işe yarar.
+>
+> `--pencere-yok` ile düğmeler ve tuşlar çalışmaz; alarmı yalnızca gözlerini açık tutarak susturabilirsin.
+
 Exe için de aynı: `UYAN.exe --sure 5 --yuz-yok 15`
 
 | Tuş | İşlev |
